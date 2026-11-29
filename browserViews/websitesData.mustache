@@ -1,45 +1,43 @@
 <section class="websites-data fui-list fui-list_no-shadow">
 	<h1 class="grid-12">
 		Websites data
-		{% if lastUpdate -%}
-			<time datetime="{{ lastUpdate.toISOString() }}">
-				{{- lastUpdate.toLocaleString('fr-FR', { timeZone: 'Europe/Paris' }) -}}
+		{{#lastUpdate}}
+			<time datetime="{{iso}}">
+				{{lastUpdateFr.fr}}
 			</time>
-		{%- endif %}
+		{{/lastUpdate}}
 	</h1>
-	{% for item in websitesData %}
-		{%- set website = item.websiteName -%}
-		{%- set data = item.websiteData -%}
-		<a class="fui-list-item websiteItem cursor" href="{{ data.href }}" target="_blank"
-		   data-logged="{{ data.logged }}" data-website="{{ website }}">
+	{{#websitesData}}
+		<a class="fui-list-item websiteItem cursor" href="{{#websiteData}}{{href}}{{/websiteData}}" target="_blank"
+		   data-logged="{{#websiteData}}{{logged}}{{/websiteData}}" data-website="{{websiteName}}">
+			{{#websiteData}}
 
-			<img class="icon" src="{{ data.websiteIcon }}" alt="" />
+				<img class="icon" src="{{websiteIcon}}" alt="" />
 
-			<div class="title"{% if data.logged %} data-count="{{ data.count }}"{% endif %}>
-				{{-website-}}
-			</div>
-			<button class="btn-login" data-login-website="{{ website }}">
+				<div class="title"{{#logged}} data-count="{{count}}"{{/logged}}>
+					{{websiteName}}
+				</div>
+				<button class="btn-login" data-login-website="{{websiteName}}">
 				<span class="material-symbols-outlined">
-					{%- if data.logged %}logout{% else %}login{% endif -%}
+					{{#logged}}logout{{/logged}}{{^logged}}login{{/logged}}
 				</span>
-			</button>
-			<div class="data websiteData">
-				{% if data.logged -%}
-					{%- for folderData in data.folders -%}
-						{% set folderTitle = folderData[0] %}
-						{% set folder = folderData[1] %}
-						<span class="folder" data-folder-count="{{ folder.folderCount }}">{{folderTitle}}</span>
-					{%- endfor -%}
-				{%- endif %}
+				</button>
+				<div class="data websiteData">
+					{{#logged}}
+						{{#folders}}
+							<span class="folder" data-folder-count="{{folderCount}}">{{folderTitle}}</span>
+						{{/folders}}
+					{{/logged}}
 
-				{% if not data.logged -%}
-				<span class="folder">Not logged</span>
-				{%- endif %}
-			</div>
+					{{^logged}}
+						<span class="folder">Not logged</span>
+					{{/logged}}
+				</div>
+			{{/websiteData}}
 		</a>
-	{% endfor %}
+	{{/websitesData}}
 	<div>
-		<button{% if disableRefreshButton %} disabled{% endif %} data-refresh-websites>
+		<button{{#disableRefreshButton}} disabled{{/disableRefreshButton}} data-refresh-websites>
 			<i class="material-symbols-outlined">refresh</i>
 		</button>
 	</div>
