@@ -29,8 +29,6 @@ export interface IZnmApi {
 	getPreferences(...preferenceIds: string[]): Promise<Dict<RandomJsonData|undefined>>
 	savePreference(preferenceId: string, newValue: RandomJsonData): Promise<boolean>
 
-	nunjucksRender(templateName: string, context: any): Promise<string>
-
 	onUpdatePreference(cb: (preferenceId: string, newValue: any) => void): void
 	onShowSection(cb: (sectionName:string) => void): void
 	onThemeUpdate(cb: (theme:string, background_color:string) => void): void

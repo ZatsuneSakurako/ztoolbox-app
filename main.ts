@@ -16,7 +16,6 @@ import {settings} from "./classes/Settings.js";
 import ini from "ini";
 import * as update from './src/update.js';
 import fs from "node:fs";
-import {nunjucksEnv} from "./src/nunjucksEnv.js";
 import Dict = NodeJS.Dict;
 
 
@@ -198,10 +197,6 @@ ipcMain.handle('sendNotification', async (e, message: string, title?: string, so
 		title: title || app.name,
 		sound
 	});
-});
-
-ipcMain.handle('nunjucksRender', async (e, templateName:string, context:any) => {
-	return nunjucksEnv.render(`${templateName}.njk`, context);
 });
 
 
