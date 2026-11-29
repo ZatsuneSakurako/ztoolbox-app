@@ -25,7 +25,7 @@ fastifyApp.register(fastifyStatic, {
 	root: path.join(resourcePath, 'browserViews'),
 	prefix: '/',
 	allowedPath(pathName) {
-		return pathName.endsWith('.html');
+		return pathName.endsWith('.html') || pathName.endsWith('.mustache');
 	},
 	decorateReply: false,
 });
