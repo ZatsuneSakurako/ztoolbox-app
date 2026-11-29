@@ -90,10 +90,6 @@ export function createWindow(showSection?: string) {
 		mainWindow?.show();
 	});
 
-	mainWindow.on('focus', () => {
-		mainWindow.webContents.send('onFocus');
-	});
-
 	mainWindow.on('show', () => {
 		/**
 		 * Refresh the badge (so the badge goes to the browser window icon)

@@ -1,5 +1,4 @@
 import {RandomJsonData} from "../../../classes/bo/settings.js";
-import {NotificationResponse} from "../../../classes/bo/notify.js";
 import {Dict} from "./Dict.js";
 import {IJsonWebsiteData} from "./websiteData.js";
 import {IChromeExtensionData, IWsMoveSourceData} from "../../../classes/bo/chromeNative.js";
@@ -30,11 +29,7 @@ export interface IZnmApi {
 	getPreferences(...preferenceIds: string[]): Promise<Dict<RandomJsonData|undefined>>
 	savePreference(preferenceId: string, newValue: RandomJsonData): Promise<boolean>
 
-	sendNotification(message: string, title?: string, sound?: boolean): Promise<NotificationResponse>
-
 	nunjucksRender(templateName: string, context: any): Promise<string>
-
-	onFocus(cb: () => void): void
 
 	onUpdatePreference(cb: (preferenceId: string, newValue: any) => void): void
 	onShowSection(cb: (sectionName:string) => void): void

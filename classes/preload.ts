@@ -1,20 +1,10 @@
 import {contextBridge, ipcRenderer} from "electron";
 import {IZnmApi, PreferenceTypes} from "../browserViews/js/bo/bridgedWindow.js";
-import {NotificationResponse} from "./bo/notify.js";
 import {IJsonWebsiteData} from "../browserViews/js/bo/websiteData.js";
 import {IChromeExtensionData} from "./bo/chromeNative.js";
 import Dict = NodeJS.Dict;
 
 const isFileProtocol = self.location.protocol === 'file:';
-
-
-
-const onFocusCb:(() => void)[] = [];
-ipcRenderer.on('onFocus', function () {
-	for (let cb of onFocusCb) {
-		cb();
-	}
-});
 
 
 
@@ -125,16 +115,8 @@ const znmApi:IZnmApi = {
 		return ipcRendererInvoke('savePreference', preferenceId, newValue)
 	},
 
-	sendNotification(message: string, title?: string, sound?: boolean): Promise<NotificationResponse> {
-		return ipcRendererInvoke('sendNotification', message, title, sound);
-	},
-
 	nunjucksRender(templateName:string, context:any) {
 		return ipcRendererInvoke('nunjucksRender', templateName, context)
-	},
-
-	onFocus(cb: () => void) {
-		onFocusCb.push(cb);
 	},
 
 	onUpdatePreference: (cb:(preferenceId:string, newValue:any) => void) => {

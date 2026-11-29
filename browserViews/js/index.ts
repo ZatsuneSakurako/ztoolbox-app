@@ -125,7 +125,7 @@ window.znmApi.onWsClientDatasUpdate(function (wsClientDatas) {
 	;
 });
 
-window.znmApi.onFocus(() => {
+window.addEventListener('focus', function (ev) {
 	wsClientDatasDisplay()
 		.catch(console.error)
 	;

@@ -1,4 +1,3 @@
-import type electron from "electron";
 import {RandomJsonData} from "./settings.js";
 import {Dict} from "../../browserViews/js/bo/Dict.js";
 import {IUserscriptJson} from "./userscript.js";
@@ -56,22 +55,4 @@ export interface IChromeExtensionData {
 export interface IWsMoveSourceData {
 	id?: string
 	tabDataUrl:string
-}
-
-export interface ISendNotificationOptions {
-	title?: string
-	message: string
-	contextMessage?: string
-	buttons?: {
-		title: string;
-		/**
-		 * This url must be available from the browser
-		 */
-		iconUrl?: string | undefined;
-	}[]
-	/**
-	 * This url must be available from the browser
-	 */
-	iconURL?: string
-	timeoutType?: electron.Notification['timeoutType']
 }

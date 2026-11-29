@@ -18,7 +18,6 @@ import * as update from './src/update.js';
 import fs from "node:fs";
 import {nunjucksEnv} from "./src/nunjucksEnv.js";
 import Dict = NodeJS.Dict;
-import {markdownRender} from "./src/markdownRendering.js";
 
 
 fastifyApp.register(fastifyStatic, {
@@ -203,10 +202,6 @@ ipcMain.handle('sendNotification', async (e, message: string, title?: string, so
 
 ipcMain.handle('nunjucksRender', async (e, templateName:string, context:any) => {
 	return nunjucksEnv.render(`${templateName}.njk`, context);
-});
-
-ipcMain.handle('markdownRender', async (e, markdownContent:string) => {
-	return markdownRender(markdownContent);
 });
 
 
