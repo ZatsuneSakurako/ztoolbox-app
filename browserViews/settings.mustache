@@ -1,94 +1,85 @@
-{% set labels = {
-	"group_default": "Default",
-	"group_theme": "Theme",
-	"group_website_data": "Website data"
-} %}
-
 <form id="settingsForm">
-	{% for group in groups %}
-		<input class="hidden" type="radio" name="setting-group" value="{{ group }}"
-			   id="setting-group-{{ group }}" data-on-group-change="" {% if group == selected_group %} checked{% endif %}/>
-		<label class="tab setting-group" for="setting-group-{{ group }}">{{ labels['group_' ~ group] | default(group) }}</label>
-	{% endfor %}
-	{% for group, list in settingsByGroup %}
-		{% for id, conf in list %}
-			<div class="pref-group{% if group != selected_group %} group-hidden{% endif %}" data-group-show="{{ group }}">
-				<div class="pref-container">
-					{% if conf.type in ['color', 'string', 'integer', 'json', 'yaml', 'path', 'paths'] %}
-						<label for="pref-{{ id }}" title="{{ conf.description }}">{{ conf.title }}</label>
-					{% endif %}
+	{{#groups}}
+		<input class="hidden" type="radio" name="setting-group" value="{{group}}"
+			   id="setting-group-{{group}}" data-on-group-change=""{{#isSelected}} checked{{/isSelected}}/>
+		<label class="tab setting-group" for="setting-group-{{group}}">{{groupName}}</label>
+	{{/groups}}
+	{{#settingsByGroup}}
+	{{#list}}
+	<div class="pref-group{{#isSelectedGroup}} group-hidden{{/isSelectedGroup}}" data-group-show="{{groupId}}">
+		<div class="pref-container">
+			{{#useLabelFirst}}
+				<label for="pref-{{id}}" title="{{description}}">{{title}}</label>
+			{{/useLabelFirst}}
 
-					{% if conf.type == 'string' and conf.options.displayAs == 'textarea' %}
-						<textarea  id="pref-{{ id }}" name="{{ id }}" data-on-change="" disabled="disabled"></textarea>
-					{% elseif conf.type in ['color', 'string'] %}
-						<input
-							type="{% if conf.type == 'string' %}text{% else %}{{ conf.type }}{% endif %}" id="pref-{{ id }}" name="{{ id }}"
-							data-on-change="" disabled="disabled"/>
-					{% endif %}
+			{{#is_stringTextarea}}
+				<textarea id="pref-{{id}}" name="{{id}}" data-on-change="" disabled="disabled"></textarea>
+			{{/is_stringTextarea}}
+			{{#is_colorOrString}}
+				<input type="{{#is_string}}text{{/is_string}}{{^is_string}}{{type}}{{/is_string}}" id="pref-{{id}}" name="{{id}}"
+				data-on-change="" disabled="disabled"/>
+			{{/is_colorOrString}}
 
-					{% if conf.type == 'path' and conf.opts.asText %}
-						<input type="text" id="pref-{{ id }}" name="{{ id }}" data-on-change="" disabled="disabled"/>
-					{% endif %}
+			{{#is_path_asText}}
+				<input type="text" id="pref-{{id}}" name="{{id}}" data-on-change="" disabled="disabled"/>
+			{{/is_path_asText}}
 
-					{% if conf.type == 'integer' %}
-						<input
-							type="{% if conf.rangeInput %}range{% else %}number{% endif %}"
-							{%- if conf.minValue >= 0 %}min="{{ conf.minValue }}" {% endif %}
-							{%- if conf.maxValue >= 0 %}max="{{ conf.maxValue }}" {% endif %}
-							{%- if conf.stepValue >= 0 %}step="{{ conf.stepValue }}" {% endif %}
-							id="pref-{{ id }}" name="{{ id }}"
-							data-on-change="" data-on-output-update="" disabled="disabled"/>
-					{% endif %}
+			{{#is_integer}}
+				<input type="{{#is_rangeInput}}range{{/is_rangeInput}}{{^is_rangeInput}}number{{/is_rangeInput}}"
+					{{#hasMinValue}}min="{{minValue}}" {{/hasMinValue}}
+					{{#hasMaxValue}}max="{{maxValue}}" {{/hasMaxValue}}
+					{{#hasStepValue}}step="{{stepValue}}" {{/hasStepValue}}
+					id="pref-{{id}}" name="{{id}}"
+					data-on-change="" data-on-output-update="" disabled="disabled"/>
+			{{/is_integer}}
 
-					{% if conf.type in ['json', 'yaml'] %}
-						<textarea
-							class="auto-height" id="pref-{{ id }}" name="{{ id }}"
-							data-on-change="" disabled="disabled" data-type="{{ conf.type }}"></textarea>
-					{% endif %}
+			{{#is_jsonOrYaml}}
+				<textarea class="auto-height" id="pref-{{id}}" name="{{id}}"
+					data-on-change="" disabled="disabled" data-type="{{type}}"></textarea>
+			{{/is_jsonOrYaml}}
 
-					{% if conf.type == 'integer' and conf.rangeInput %}
-						<output class="output" for="pref-{{ id }}"></output>
-					{% endif %}
+			{{#is_rangeInput}}
+				<output class="output" for="pref-{{id}}"></output>
+			{{/is_rangeInput}}
 
-					{% if conf.type in ['path', 'paths'] and conf.opts.asFile %}
-						<input
-							class="hidden" type="button" id="pref-{{ id }}_file" name="{{ id }}"
-							data-on-click-path-setting="{{ id }}" />
+			{{#is_asFile}}
+				<input class="hidden" type="button" id="pref-{{id}}_file" name="{{id}}"
+					data-on-click-path-setting="{{id}}" />
 
-						<label class="button" for="pref-{{ id }}_file"
-							role="button">{% if conf.opts.asFile %}Select file{% else %}Select directory{% endif %}</label>
-					{% endif %}
+				<label class="button" for="pref-{{id}}_file"
+					   role="button">Select file</label>
+			{{/is_asFile}}
 
-					{% if conf.type in ['bool'] %}
-						<input type="checkbox"
-							   id="pref-{{ id }}"
-							   name="{{ id }}"
-							   data-on-change=""
-							   disabled="disabled" />
-						<label for="pref-{{ id }}" title="{{ conf.description }}">{{ conf.title }}</label>
-					{% endif %}
+			{{#is_bool}}
+				<input type="checkbox"
+					   id="pref-{{id}}"
+					   name="{{id}}"
+					   data-on-change=""
+					   disabled="disabled" />
+				<label for="pref-{{id}}" title="{{description}}">{{title}}</label>
+			{{/is_bool}}
 
-					{% if conf.type == 'menulist' %}
-						{% if conf.options|length <= 3 %}
-							{% for choice in conf.options %}
-								<input type="radio" id="pref-{{ id }}-{{ choice.value }}" name="{{ id }}"
-									   value="{{ choice.value }}" data-on-change="" disabled="disabled"/>
-								<label for="pref-{{ id }}-{{ choice.value }}" title="{{ conf.description }}">{{ choice.label }}</label>
-							{% endfor %}
-						{% else %}
-							<label for="pref-{{ id }}" title="{{ conf.description }}">{{ conf.title }}</label>
-							<select
-								id="pref-{{ id }}" name="{{ id }}"
-								data-on-change=""
-								disabled="disabled">
-								{% for choice in conf.options %}
-									<option value="{{ choice.value }}">{{ choice.label }}</option>
-								{% endfor %}
-							</select>
-						{% endif %}
-					{% endif %}
-				</div>
-			</div>
-		{% endfor %}
-	{% endfor %}
+			{{#is_menulist}}
+				{{#is_menulist_short}}
+					{{#options}}
+					<input type="radio" id="pref-{{id}}-{{value}}" name="{{id}}"
+						   value="{{value}}" data-on-change="" disabled="disabled"/>
+					<label for="pref-{{id}}-{{value}}" title="{{description}}">{{label}}</label>
+					{{/options}}
+				{{/is_menulist_short}}
+				{{^is_menulist_short}}
+					<label for="pref-{{id}}" title="{{description}}">{{title}}</label>
+					<select id="pref-{{id}}" name="{{id}}"
+						data-on-change=""
+						disabled="disabled">
+						{{#options}}
+						<option value="{{value}}">{{label}}</option>
+						{{/options}}
+				</select>
+				{{/is_menulist_short}}
+			{{/is_menulist}}
+		</div>
+	</div>
+	{{/list}}
+	{{/settingsByGroup}}
 </form>
