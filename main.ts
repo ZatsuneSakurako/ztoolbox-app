@@ -1,7 +1,6 @@
 import electron, {app, dialog, ipcMain} from 'electron';
 import fastifyStatic from '@fastify/static';
 import * as path from "node:path";
-import {sendNotification} from "./classes/notify.js";
 import {PreferenceTypes} from "./browserViews/js/bo/bridgedWindow.js";
 import {fastifyApp, getWsClientDatas, moveWsClientUrl} from "./classes/chromeNative.js";
 import {createWindow, getMainWindow} from "./classes/windowManager.js";
@@ -189,14 +188,6 @@ ipcMain.handle('getPreferences', (e, ...preferenceIds:string[]) => {
 ipcMain.handle('savePreference', (e, preferenceId:string, newValue:any) => {
 	settings.set(preferenceId, newValue);
 	return true;
-});
-
-ipcMain.handle('sendNotification', async (e, message: string, title?: string, sound?: boolean) => {
-	return await sendNotification({
-		message,
-		title: title || app.name,
-		sound
-	});
 });
 
 
