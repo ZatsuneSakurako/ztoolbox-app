@@ -197,7 +197,7 @@ export class Settings extends EventEmitter implements ISettings {
 		const output : Dict<SettingValues> = {};
 
 		for (const [name, settingConf] of Object.entries(settingsConfig)) {
-			if (!settingConf || settingConf.type === 'button') continue;
+			if (!settingConf) continue;
 			output[name] = settingConf.value;
 		}
 
@@ -214,7 +214,7 @@ export class Settings extends EventEmitter implements ISettings {
 
 	getDefaultValue(key: string): RandomJsonData | undefined {
 		const settingConf = this.getSettingConfig(key);
-		if (!settingConf || settingConf?.type === 'button') return;
+		if (!settingConf) return;
 		return settingConf.value;
 	}
 

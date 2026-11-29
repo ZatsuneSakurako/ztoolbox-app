@@ -26,11 +26,6 @@
 							data-on-change="" disabled="disabled"/>
 					{% endif %}
 
-					{% if conf.type in ['button'] %}
-						<button id="pref-{{ id }}" name="{{ id }}" type="button"
-								title="{{ conf.description }}" disabled="disabled">{{ conf.title }}</button>
-					{% endif %}
-
 					{% if conf.type == 'path' and conf.opts.asText %}
 						<input type="text" id="pref-{{ id }}" name="{{ id }}" data-on-change="" disabled="disabled"/>
 					{% endif %}

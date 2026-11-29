@@ -15,7 +15,7 @@
 			"node",
 			"del",
 			"gulp-pug",
-			"requirejs"
+			"mustache"
 		],
 		"noImplicitAny": true,
 		"noImplicitReturns": true,

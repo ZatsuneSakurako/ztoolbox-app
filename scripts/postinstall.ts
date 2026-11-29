@@ -56,6 +56,7 @@ for (const [mime, data] of Object.entries(mimeDb)) {
 }
 fs.writeFileSync(path.normalize(currentPath + '/browserViews/js/mime-db_extensions.json'), JSON.stringify(outputMimes));
 
+fs.cpSync(path.resolve(currentPath, './node_modules/mustache/mustache.mjs'), path.resolve(libPath, './mustache/mustache.mjs'));
 
 if (process.platform === 'linux') {
 	console.error('Launch ./scripts/setup.sh !')

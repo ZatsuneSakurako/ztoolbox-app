@@ -1,5 +1,5 @@
 import {IChromeExtensionData, IWsMoveSourceData} from "../../classes/bo/chromeNative.js";
-import {nunjucksRender} from "./nunjucksRenderHelper.js";
+import Mustache from "mustache";
 import {BridgedWindow} from "./bo/bridgedWindow.js";
 import {Dict} from "./bo/Dict.js";
 
@@ -23,6 +23,20 @@ export async function wsClientDatasUpdate(_wsClientDatas: Dict<IChromeExtensionD
 	await wsClientDatasDisplay()
 }
 
+let template:string|null = null;
+async function lazyLoadWsClientTemplate() {
+	if (!template) {
+		try {
+			template = await (await fetch('./_wsClientDatas.mustache')).text();
+		} catch (e) {
+			console.error(e);
+		}
+	}
+	if (!template) throw new Error('COULD_NOT_LOAD "_wsClientDatas"');
+	Mustache.parse(template);
+	return template;
+}
+
 const containerId = 'wsClientDatas';
 async function _wsClientDatasDisplay() {
 	if (!wsClientDatas) {
@@ -34,9 +48,13 @@ async function _wsClientDatasDisplay() {
 		throw new Error('#wsClientDatas not found');
 	}
 
-	const elements = await nunjucksRender('_wsClientDatas', {
+	const rendered = Mustache.render(await lazyLoadWsClientTemplate(), {
 		wsClientDatas
 	});
+
+	const parser = new DOMParser(),
+		doc = parser.parseFromString(rendered, 'text/html'),
+		elements = doc.body.children;
 
 	const section = elements.item(0);
 	if (!section || elements.length > 1) {

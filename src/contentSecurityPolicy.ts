@@ -22,7 +22,7 @@ app.whenReady()
 				return;
 			}
 
-			let contentSecurityPolicy = `default-src 'none'; script-src 'self' https://unpkg.com 'nonce-${nonce}'; object-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*; media-src 'self'; frame-src http://localhost:42080; font-src 'self'; connect-src https://api.duckduckgo.com https://unpkg.com`;
+			let contentSecurityPolicy = `default-src 'none'; script-src 'self' https://unpkg.com 'nonce-${nonce}'; object-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*; media-src 'self'; frame-src http://localhost:42080; font-src 'self'; connect-src 'self' https://api.duckduckgo.com https://unpkg.com`;
 
 			callback({
 				responseHeaders: {

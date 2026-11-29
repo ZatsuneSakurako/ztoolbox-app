@@ -8,6 +8,7 @@ const baseDir = self.parent.location.href.replace(/[^/]+$/, '');
 		"imports": {
 			"lib/": baseDir + "/lib/",
 			"@highlightjs/cdn-assets/": baseDir + "/lib/@highlightjs/cdn-assets/",
+			"mustache": baseDir + "/lib/mustache/mustache.mjs",
 			"yaml": baseDir + "/lib/yaml/index.js",
 		}
 	}

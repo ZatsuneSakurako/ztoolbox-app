@@ -71,10 +71,6 @@ async function settingsLoader() {
 		;
 
 		if (!conf) continue;
-		if (conf.type === 'button') {
-			$input.disabled = false;
-			continue;
-		}
 
 		const value = preferenceValues[inputName] ?? conf.value;
 
@@ -324,26 +320,6 @@ async function onPathSettingClick(prefId:string, conf:SettingConfig):Promise<voi
 			console.error(`onPathSettingClick: Unexpected type ${conf.type}`);
 	}
 }
-
-document.addEventListener('click', function onPrefButtonClick(e: MouseEvent) {
-	if (!e.target) return;
-	const button = (<Element> e.target).closest<HTMLButtonElement>('button[type="button"][id^="pref-"]');
-	if (!button) return;
-
-	button.disabled = true;
-	switch (button.name) {
-		case 'testNotification':
-			window.znmApi.sendNotification('Notification test')
-				.then(result => {
-					console.debug('testNotification', result);
-					button.disabled = false;
-				}, console.error)
-			;
-			break;
-		default:
-			console.warn('onPrefButtonClick', button.name);
-	}
-});
 
 document.addEventListener('submit', function onSubmit(e: SubmitEvent) {
 	if (!e.target) return;
