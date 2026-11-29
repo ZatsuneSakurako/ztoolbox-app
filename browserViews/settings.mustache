@@ -6,7 +6,7 @@
 	{{/groups}}
 	{{#settingsByGroup}}
 	{{#list}}
-	<div class="pref-group{{#isSelectedGroup}} group-hidden{{/isSelectedGroup}}" data-group-show="{{groupId}}">
+	<div class="pref-group{{^isSelectedGroup}} group-hidden{{/isSelectedGroup}}" data-group-show="{{groupId}}">
 		<div class="pref-container">
 			{{#useLabelFirst}}
 				<label for="pref-{{id}}" title="{{description}}">{{title}}</label>

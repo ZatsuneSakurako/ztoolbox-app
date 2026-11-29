@@ -59,15 +59,18 @@ async function init() {
 					groupId: groupId,
 					isSelectedGroup: groupId === data.selected_group,
 					list: Array.from(value.entries()).map(([id, conf]) => {
+
+						console.log(conf.type, ['color', 'string', 'integer', 'json', 'yaml', 'path', 'paths'].includes(conf.type))
+
 						return Object.assign(structuredClone(conf), {
 							id,
-							useLabelFirst: conf.type in ['color', 'string', 'integer', 'json', 'yaml', 'path', 'paths'],
+							useLabelFirst: ['color', 'string', 'integer', 'json', 'yaml', 'path', 'paths'].includes(conf.type),
 							[`is_${conf.type}`]: true,
 
-							is_jsonOrYaml: conf.type in ['json', 'yaml'],
+							is_jsonOrYaml: ['json', 'yaml'].includes(conf.type),
 
 							is_stringTextarea: conf.type == 'string' && conf.options?.displayAs == 'textarea',
-							is_colorOrString: conf.type in ['color', 'string'],
+							is_colorOrString: ['color', 'string'].includes(conf.type),
 							is_rangeInput: conf.type == 'integer' && conf.rangeInput,
 							is_menulist_short: conf.type === 'menulist' && conf.options.length <= 3,
 
@@ -81,13 +84,8 @@ async function init() {
 			}),
 	});
 
-	const $loader = $container.querySelector('.loader-container');
-	if ($loader) {
-		$loader.remove();
-	}
-
-	$container.append(...elements);
-	reloadClassesFor($container)
+	$container.replaceChildren(...elements);
+	reloadClassesFor($container);
 }
 
 
