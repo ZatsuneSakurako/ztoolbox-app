@@ -1,7 +1,5 @@
 import {BridgedWindow} from "./bo/bridgedWindow.js";
 import {ShowSectionEvent} from "./bo/showSectionEvent.js";
-import {Dict} from "./bo/Dict.js";
-import {nunjucksRender} from "./nunjucksRenderHelper.js";
 
 declare var window : BridgedWindow;
 

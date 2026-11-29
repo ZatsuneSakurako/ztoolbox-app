@@ -9,6 +9,7 @@ import {Dict} from "./bo/Dict.js";
 import {updateClassesFor} from "./labelChecked.js";
 import {nunjucksRender} from "./nunjucksRenderHelper.js";
 import {wsClientDatasDisplay, wsClientDatasUpdate} from "./wsClientDatas.js";
+import {mustacheRender} from "./mustacheRenderHelper.js";
 
 declare var window : BridgedWindow;
 
@@ -60,9 +61,12 @@ async function loadWebsitesData(rawWebsitesData:Dict<IJsonWebsiteData>, lastUpda
 		clearTimeout(enableButtonTimer);
 		enableButtonTimer = null;
 	}
-	const elements = await nunjucksRender('websitesData', {
+	const elements = await mustacheRender('websitesData', {
 		websitesData,
-		lastUpdate: !isNaN(lastUpdate.getTime()) ? lastUpdate : undefined,
+		lastUpdate: !isNaN(lastUpdate.getTime()) ? {
+			iso: lastUpdate.toISOString(),
+			fr: lastUpdate.toLocaleString('fr-FR', { timeZone: 'Europe/Paris' }),
+		} : undefined,
 		disableRefreshButton
 	});
 

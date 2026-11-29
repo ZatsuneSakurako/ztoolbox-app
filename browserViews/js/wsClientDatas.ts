@@ -1,7 +1,7 @@
 import {IChromeExtensionData, IWsMoveSourceData} from "../../classes/bo/chromeNative.js";
-import Mustache from "mustache";
 import {BridgedWindow} from "./bo/bridgedWindow.js";
 import {Dict} from "./bo/Dict.js";
+import {mustacheRender} from "./mustacheRenderHelper.js";
 
 declare var window : BridgedWindow;
 
@@ -23,20 +23,6 @@ export async function wsClientDatasUpdate(_wsClientDatas: Dict<IChromeExtensionD
 	await wsClientDatasDisplay()
 }
 
-let template:string|null = null;
-async function lazyLoadWsClientTemplate() {
-	if (!template) {
-		try {
-			template = await (await fetch('./_wsClientDatas.mustache')).text();
-		} catch (e) {
-			console.error(e);
-		}
-	}
-	if (!template) throw new Error('COULD_NOT_LOAD "_wsClientDatas"');
-	Mustache.parse(template);
-	return template;
-}
-
 const containerId = 'wsClientDatas';
 async function _wsClientDatasDisplay() {
 	if (!wsClientDatas) {
@@ -48,21 +34,22 @@ async function _wsClientDatasDisplay() {
 		throw new Error('#wsClientDatas not found');
 	}
 
-	const rendered = Mustache.render(await lazyLoadWsClientTemplate(), {
-		wsClientDatas
+	const elements = await mustacheRender('_wsClientDatas', {
+		wsClientDatas: Array.from(wsClientDatas.entries())
+			.map<IChromeExtensionData & { id:string }>(([id, value]) => {
+				return Object.assign(structuredClone(value), {
+					id,
+				})
+			}),
 	});
 
-	const parser = new DOMParser(),
-		doc = parser.parseFromString(rendered, 'text/html'),
-		elements = doc.body.children;
-
 	const section = elements.item(0);
-	if (!section || elements.length > 1) {
+	if (!section) {
 		throw new Error('ONE_NODE_ONLY');
 	}
 	section.id = containerId;
 	section.classList.add('grid-12');
-	container.replaceWith(section);
+	container.replaceWith(...elements);
 }
 
 
