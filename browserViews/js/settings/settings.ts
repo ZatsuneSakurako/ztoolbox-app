@@ -44,11 +44,6 @@ const settings:SettingsConfig = {
 		"value": false,
 		"title": "Hourly notification",
 	},
-	"testNotification": {
-		"type": "button",
-		"title": "Notification test",
-		"description": "Send a notification (result in the console)",
-	},
 
 
 

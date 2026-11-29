@@ -5,13 +5,6 @@ interface Dict<T> {
 	[key: string]: T | undefined;
 }
 
-interface IButtonConfig {
-	type: 'button',
-	group?: string,
-	title: string
-	description?: string
-}
-
 interface IConfigBase<T extends SettingValues> {
 	value: T,
 	group?: string,
@@ -83,7 +76,6 @@ interface IPathsConfig extends IConfigBase<string[]> {
 }
 
 export type SettingConfig =
-	IButtonConfig |
 	IStringConfig |
 	IColorConfig |
 	IMenuListConfig |
