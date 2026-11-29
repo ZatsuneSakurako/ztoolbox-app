@@ -1,15 +1,15 @@
 import * as Yaml from 'yaml';
 import settings from './settings/settings.js';
 import {BridgedWindow} from "./bo/bridgedWindow.js";
-import {SettingConfig, SettingsConfig} from "../../classes/bo/settings.js";
+import {SettingConfig} from "../../classes/bo/settings.js";
 import {ShowSectionEvent} from "./bo/showSectionEvent.js";
-import {Dict} from "./bo/Dict.js";
 import {reloadClassesFor} from "./labelChecked.js";
-import {nunjucksRender} from "./nunjucksRenderHelper.js";
+import {mustacheRender} from "./mustacheRenderHelper.js";
 
 declare var window : BridgedWindow;
 
-const groups = new Set<string>(), settingsByGroup : Dict<SettingsConfig> = {};
+const groups = new Set<string>(),
+	settingsByGroup = new Map<string, Map<string, SettingConfig>>();
 groups.add('default');
 for (let [, conf] of Object.entries(settings)) {
 	if (conf && conf.group) {
@@ -20,15 +20,10 @@ for (let [, conf] of Object.entries(settings)) {
 for (let [prefId, conf] of Object.entries(settings)) {
 	if (!conf) continue;
 
-	const group = conf.group ?? 'default';
-	if (!settingsByGroup[group]) {
-		settingsByGroup[group] = {};
-	}
-
-	const containerGroup = settingsByGroup[group];
-	if (!containerGroup) throw new Error('SHOULD_NOT_HAPPEN');
-
-	containerGroup[prefId] = conf;
+	const group = conf.group ?? 'default',
+		containerGroup = settingsByGroup.get(group) ?? new Map<string, SettingConfig>();
+	settingsByGroup.set(group, containerGroup);
+	containerGroup.set(prefId, conf);
 }
 
 export const settingFormId = 'settingsForm';
@@ -38,13 +33,53 @@ export const data = {
 	settingsByGroup
 };
 
+const groupNames: Readonly<Record<string, string>> = Object.freeze({
+	"default": "Default",
+	"theme": "Theme",
+	"website_data": "Website data",
+});
+
 async function init() {
 	const $container = document.querySelector<HTMLFormElement>(`#settingsContainer`);
 	if (!$container) {
 		throw new Error('CONTAINER_NOT_FOUND');
 	}
 
-	const elements = await nunjucksRender('settings', data);
+	const elements = await mustacheRender('settings', {
+		groups: Array.from(groups).map(group => {
+			return {
+				group,
+				groupName: groupNames[group] ?? group,
+				isSelected: group === data.selected_group,
+			}
+		}),
+		settingsByGroup: Array.from(settingsByGroup.entries())
+			.map(([groupId, value]) => {
+				return {
+					groupId: groupId,
+					isSelectedGroup: groupId === data.selected_group,
+					list: Array.from(value.entries()).map(([id, conf]) => {
+						return Object.assign(structuredClone(conf), {
+							id,
+							useLabelFirst: conf.type in ['color', 'string', 'integer', 'json', 'yaml', 'path', 'paths'],
+							[`is_${conf.type}`]: true,
+
+							is_jsonOrYaml: conf.type in ['json', 'yaml'],
+
+							is_stringTextarea: conf.type == 'string' && conf.options?.displayAs == 'textarea',
+							is_colorOrString: conf.type in ['color', 'string'],
+							is_rangeInput: conf.type == 'integer' && conf.rangeInput,
+							is_menulist_short: conf.type === 'menulist' && conf.options.length <= 3,
+
+							is_asFile: (conf.type === 'path' && conf.opts.asFile)
+								||
+								(conf.type === 'paths' && conf.opts.asFile),
+							is_path_asText: conf.type === 'path' && conf.opts.asText,
+						});
+					})
+				}
+			}),
+	});
 
 	const $loader = $container.querySelector('.loader-container');
 	if ($loader) {

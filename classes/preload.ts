@@ -115,10 +115,6 @@ const znmApi:IZnmApi = {
 		return ipcRendererInvoke('savePreference', preferenceId, newValue)
 	},
 
-	nunjucksRender(templateName:string, context:any) {
-		return ipcRendererInvoke('nunjucksRender', templateName, context)
-	},
-
 	onUpdatePreference: (cb:(preferenceId:string, newValue:any) => void) => {
 		updatePreferenceCb.push(cb);
 	},
