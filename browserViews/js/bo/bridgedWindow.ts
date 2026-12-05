@@ -13,8 +13,6 @@ export interface IZnmApi {
 	preferenceFileDialog(prefId:string): Promise<{ canceled: boolean, filePaths: string[] }|string>
 	getWsClientDatas(): Promise<Dict<IChromeExtensionData>>
 	moveWsClientUrl(data: IWsMoveSourceData, targetId: string): Promise<void>
-	getUpdateStatus(): Promise<IUpdateStatus>
-	doUpdate(): Promise<string[]>
 
 	parseIni(rawContent: string): Promise<Dict<any>>
 

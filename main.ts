@@ -13,7 +13,6 @@ import {resourcePath} from "./classes/constants.js";
 import {IWsMoveSourceData} from "./classes/bo/chromeNative.js";
 import {settings} from "./classes/Settings.js";
 import ini from "ini";
-import * as update from './src/update.js';
 import fs from "node:fs";
 import Dict = NodeJS.Dict;
 
@@ -140,14 +139,6 @@ ipcMain.handle('getWsClientDatas', async function (event, args) {
 
 ipcMain.handle('moveWsClientUrl', async function (event, srcData:IWsMoveSourceData, targetId:string) {
 	return await moveWsClientUrl(srcData, targetId);
-});
-
-ipcMain.handle('getUpdateStatus', async function (event) {
-	return await update.updateStatus();
-});
-
-ipcMain.handle('doUpdate', async function (event) {
-	return await update.doUpdate();
 });
 
 ipcMain.handle('parseIni', async function (event, rawContent:string) {

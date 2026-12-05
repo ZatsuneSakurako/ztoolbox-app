@@ -10,25 +10,6 @@ main.grid
 	div.display-contents(data-menu-show='main')
 		section#wsClientDatas
 
-	div.display-contents(data-menu-show='main')
-		section#gitStatus.fui-list.fui-list_no-shadow
-			h1.grid-12="Updates"
-			article.fui-list-item.gitStatus.no-updates
-				picture
-					span.icon.material-symbols-outlined="sync"
-				span.git-status#gitMainStatus.no-ahead.no-behind
-					| Main
-					span.behind
-						span.material-symbols-outlined='vertical_align_bottom'
-					span.ahead
-						span.material-symbols-outlined='vertical_align_top'
-				span.git-status#gitExtensionStatus.no-ahead.no-behind
-					| Extension
-					span.behind
-						span.material-symbols-outlined='vertical_align_bottom'
-					span.ahead
-						span.material-symbols-outlined='vertical_align_top'
-
 	div.grid-12#settingsContainer(data-menu-show='settings')
 		div.loader-container
 			svg.loader(width="1em", height="1em")

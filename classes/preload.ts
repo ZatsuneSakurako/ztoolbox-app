@@ -98,8 +98,6 @@ const znmApi:IZnmApi = {
 	preferenceFileDialog: (prefId) => ipcRendererInvoke('preferenceFileDialog', prefId),
 	getWsClientDatas: () => ipcRendererInvoke('getWsClientDatas'),
 	moveWsClientUrl: (data, targetId) => ipcRendererInvoke('moveWsClientUrl', data, targetId),
-	getUpdateStatus: () => ipcRendererInvoke('getUpdateStatus'),
-	doUpdate: () => ipcRendererInvoke('doUpdate'),
 
 	parseIni: (rawString:string)=> ipcRendererInvoke('parseIni', rawString),
 

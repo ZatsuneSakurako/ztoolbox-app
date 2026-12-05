@@ -146,20 +146,6 @@ document.addEventListener('click', function (e) {
 	e.stopPropagation();
 });
 
-document.addEventListener('click', function (e) {
-	const el = (e.target as HTMLButtonElement).closest<HTMLElement>('#gitStatus article.gitStatus:not(.disabled)');
-	if (!el) return;
-
-	el.classList.add('disabled');
-	window.znmApi.doUpdate()
-		.then(errors => {
-			for (let error of errors) {
-				console.error('[getUpdateStatus]', error);
-			}
-		})
-		.catch(console.error);
-});
-
 async function onLoad() {
 	console.info('index - onLoad');
 	document.documentElement.classList.add('loaded');
@@ -186,41 +172,6 @@ async function onLoad() {
 					.catch(console.error)
 				;
 			}
-		})
-		.catch(console.error)
-	;
-	window.znmApi.getUpdateStatus()
-		.then(async status => {
-			for (let error of status.errors) {
-				console.error('[getUpdateStatus]', error);
-			}
-
-			const $gitMainStatus = document.querySelector<HTMLElement>('#gitMainStatus');
-			let mainHasChanges = false;
-			if ($gitMainStatus) {
-				const noHead = $gitMainStatus.classList.toggle('no-ahead', (status.main?.ahead ?? -1) <= 0);
-				$gitMainStatus.style.setProperty('--ahead', (status.main?.ahead ?? -1).toString());
-
-				const noBehind = $gitMainStatus.classList.toggle('no-behind', (status.main?.behind ?? -1) <= 0);
-				$gitMainStatus.style.setProperty('--behind', (status.main?.behind ?? -1).toString());
-
-				mainHasChanges = !noHead && !noBehind;
-			}
-
-			const $gitExtensionStatus = document.querySelector<HTMLElement>('#gitExtensionStatus');
-			let extensionHasChanges = false;
-			if ($gitExtensionStatus) {
-				const noHead = $gitExtensionStatus.classList.toggle('no-ahead', (status.extension?.ahead ?? -1) <= 0);
-				$gitExtensionStatus.style.setProperty('--ahead', (status.extension?.ahead ?? -1).toString());
-
-				const noBehind = $gitExtensionStatus.classList.toggle('no-behind', (status.extension?.behind ?? -1) <= 0);
-				$gitExtensionStatus.style.setProperty('--behind', (status.extension?.behind ?? -1).toString());
-
-				extensionHasChanges = !noHead && !noBehind;
-			}
-
-			$gitMainStatus?.parentElement?.classList.toggle('has-updates', mainHasChanges || extensionHasChanges);
-			$gitMainStatus?.parentElement?.classList.toggle('no-updates', !mainHasChanges && !extensionHasChanges);
 		})
 		.catch(console.error)
 	;
