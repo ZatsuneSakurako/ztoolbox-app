@@ -57,6 +57,8 @@ Terminal=false
 Categories=Development;Utility;
 StartupNotify=true
 MimeType=application/x-mswinurl;
+NoDisplay=true
+Hidden=true
 DESKTOP_EOF
 chmod +x "$LOCAL_APP_DIR/$DESKTOP_FILE_NAME_OPEN_URL"
 xdg-mime install "$LOCAL_APP_DIR/$DESKTOP_FILE_NAME_OPEN_URL"
