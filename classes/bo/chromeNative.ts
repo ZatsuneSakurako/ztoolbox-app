@@ -9,7 +9,6 @@ export type preferenceData = { id: string, value: undefined|RandomJsonData };
 
 export interface ServerToClientEvents {
 	'ws open'(data: SocketMessage<{ connected: string }>): void
-	doRestart(): void
 	updateAvailableUpdate(isUpdateAvailable:boolean): void
 	log(...data: any[]): void
 	ping(cb: ResponseCallback<'pong'>): void
@@ -18,6 +17,7 @@ export interface ServerToClientEvents {
 		oldValue: preferenceData['value'],
 		newValue: preferenceData['value']
 	}): void
+	onUpdateSocketsData(socketsData: Record<string, IChromeExtensionData & { id: string }>): void
 	openUrl(url:string, cb: ResponseCallback<boolean>): void
 	userScriptDataUpdated(fileName:string, newData:Dict<any>):void
 	closeActiveUrl(url:string): void
@@ -27,7 +27,7 @@ export interface ClientToServerEvents {
 	getPreference(id: string, cb: ResponseCallback<preferenceData>): void
 	getPreferences(ids: string[], cb: ResponseCallback<preferenceData[]>): void
 	ping(cb: ResponseCallback<'pong'>): void
-	openUrl(browserName:string, url: string, cb: ResponseCallback<boolean>): void
+	openUrl(socketId:string, url: string, cb: ResponseCallback<boolean>): void
 	updateSocketData(data: Partial<IChromeExtensionData>): void
 	getUserscripts(cb: ResponseCallback<IUserscriptJson[]>): void
 }

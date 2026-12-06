@@ -8,7 +8,6 @@ import {WebsiteData} from "./websiteData.js";
 import {Dict} from "./bo/Dict.js";
 import {updateClassesFor} from "./labelChecked.js";
 import {mustacheRender} from "./mustacheRenderHelper.js";
-import {wsClientDatasDisplay, wsClientDatasUpdate} from "./wsClientDatas.js";
 
 declare var window : BridgedWindow;
 
@@ -122,18 +121,6 @@ window.znmApi.onThemeUpdate(function (theme, background_color) {
 	;
 });
 
-window.znmApi.onWsClientDatasUpdate(function (wsClientDatas) {
-	wsClientDatasUpdate(wsClientDatas)
-		.catch(console.error)
-	;
-});
-
-window.addEventListener('focus', function (ev) {
-	wsClientDatasDisplay()
-		.catch(console.error)
-	;
-});
-
 document.addEventListener('click', function (e) {
 	const link : HTMLLinkElement|null = (<HTMLElement>e.target).closest('a[target=_blank]');
 	if (!link) return;
@@ -172,14 +159,6 @@ async function onLoad() {
 					.catch(console.error)
 				;
 			}
-		})
-		.catch(console.error)
-	;
-	window.znmApi.getWsClientDatas()
-		.then(wsClientDatas => {
-			wsClientDatasUpdate(wsClientDatas)
-				.catch(console.error)
-			;
 		})
 		.catch(console.error)
 	;

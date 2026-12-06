@@ -2,7 +2,6 @@ import {
 	ClientToServerEvents,
 	IChromeExtensionData,
 	InterServerEvents,
-	IWsMoveSourceData,
 	preferenceData,
 	ResponseCallback,
 	ServerToClientEvents,
@@ -10,7 +9,6 @@ import {
 } from "./bo/chromeNative.js";
 import {RemoteSocket, Server, Socket} from "socket.io";
 import "../src/websitesData/refreshWebsitesData.js";
-import {BrowserWindow} from "electron";
 import {settings} from "./Settings.js";
 import Fastify, {FastifyInstance} from "fastify";
 import * as fs from "node:fs";
@@ -114,35 +112,22 @@ io.on("connection", (socket: socket) => {
 			}
 		}
 
-		getWsClientDatas()
-			.then(getWsClientDatas => {
-				for (let browserWindow of BrowserWindow.getAllWindows()) {
-					browserWindow.webContents.send('wsClientDatasUpdate', Object.fromEntries(getWsClientDatas));
-				}
-			})
-			.catch(console.error)
-		;
+		sendToExtensionSocketsData()
+			.catch(console.error);
 	});
 
 	socket.on('disconnect', (reason, description) => {
 		console.log('Socket disconnected', reason, description);
 
-		getWsClientDatas()
-			.then(getWsClientDatas => {
-				for (let browserWindow of BrowserWindow.getAllWindows()) {
-					browserWindow.webContents.send('wsClientDatasUpdate', Object.fromEntries(getWsClientDatas));
-				}
-			})
-			.catch(console.error)
-		;
+		sendToExtensionSocketsData()
+			.catch(console.error);
 	})
 
-	socket.on('openUrl', async function (browserName:string, url: string, cb: ResponseCallback<boolean>) {
-
+	socket.on('openUrl', async function (socketId:string, url: string, cb: ResponseCallback<boolean>) {
 		const sockets = await io.fetchSockets();
 		let targetSocket: RemoteSocket<ServerToClientEvents, SocketData>|null = null;
 		for (let client of sockets) {
-			if (client.data.browserName === browserName) {
+			if (client.id === socketId) {
 				targetSocket = client;
 				break;
 			}
@@ -237,72 +222,21 @@ export async function onSettingUpdate(id: string, oldValue: preferenceData['valu
 	}
 }
 
-export async function doRestartExtensions(): Promise<void> {
+export async function sendToExtensionSocketsData(): Promise<void> {
 	const sockets = await io.fetchSockets();
+
+	const data: Record<string, IChromeExtensionData & { id:string }> = {};
 	for (let socket of sockets) {
-		if (/Firefox/i.test(socket.data.browserName)) continue;
-		socket.emit('doRestart');
+		data[socket.id] = {
+			id: socket.id,
+			browserName: socket.data.browserName,
+			extensionId: socket.data.extensionId,
+			userAgent: socket.data.userAgent,
+			tabData: socket.data.tabData
+		};
 	}
-}
 
-let lastStatus_isUpdateAvailable: boolean|null = null;
-export async function sendToExtensionUpdateAvailable(isUpdateAvailable:boolean): Promise<void> {
-	lastStatus_isUpdateAvailable = isUpdateAvailable
-	const sockets = await io.fetchSockets();
 	for (let socket of sockets) {
-		socket.emit('updateAvailableUpdate', isUpdateAvailable);
+		socket.emit('onUpdateSocketsData', data);
 	}
-}
-
-
-
-export async function getWsClientDatas(): Promise<Map<string, IChromeExtensionData>> {
-	const output = new Map<string, IChromeExtensionData>();
-
-	const sockets = await io.fetchSockets();
-	for (let client of sockets) {
-		if (!client.data.userAgent) continue;
-		output.set(client.id, {
-			browserName: client.data.browserName ?? 'Unknown',
-			userAgent: client.data.userAgent,
-			extensionId: client.data.extensionId ?? '',
-			tabData: client.data.tabData ?? undefined
-		});
-	}
-
-	return output;
-}
-
-export async function moveWsClientUrl(srcData:IWsMoveSourceData, targetId:string) {
-	const sockets = await io.fetchSockets();
-	let targetSocket: RemoteSocket<ServerToClientEvents, SocketData>|null = null,
-		sourceTargetSocket: RemoteSocket<ServerToClientEvents, SocketData>|null = null
-	;
-	for (let client of sockets) {
-		if (client.id === targetId) {
-			targetSocket = client;
-		}
-		if (srcData.id !== undefined && client.id === srcData.id) {
-			sourceTargetSocket = client;
-		}
-		if (!!targetSocket && !!sourceTargetSocket) {
-			break;
-		}
-	}
-
-	if (!targetSocket) {
-		throw new Error('MV_CLIENT_URL_TARGET_NOT_FOUND');
-	}
-
-	targetSocket.emit('openUrl', srcData.tabDataUrl, function (response) {
-		if (response.error === false) {
-			if (sourceTargetSocket) {
-				sourceTargetSocket.emit('closeActiveUrl', srcData.tabDataUrl);
-			} else {
-				console.error('CANNOT_CLOSE_TAB_' + srcData.id);
-			}
-		} else {
-			console.error(response);
-		}
-	});
 }

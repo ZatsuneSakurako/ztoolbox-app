@@ -2,7 +2,7 @@ import electron, {app, dialog, ipcMain} from 'electron';
 import fastifyStatic from '@fastify/static';
 import * as path from "node:path";
 import {PreferenceTypes} from "./browserViews/js/bo/bridgedWindow.js";
-import {fastifyApp, getWsClientDatas, moveWsClientUrl} from "./classes/chromeNative.js";
+import {fastifyApp} from "./classes/chromeNative.js";
 import {createWindow, getMainWindow} from "./classes/windowManager.js";
 import {SettingConfig} from "./classes/bo/settings.js";
 import './src/contentSecurityPolicy.js';
@@ -10,7 +10,6 @@ import './src/contextMenu.js';
 import './src/hourlyAlarm.js';
 import './src/manageProtocolAndAutostart.js';
 import {resourcePath} from "./classes/constants.js";
-import {IWsMoveSourceData} from "./classes/bo/chromeNative.js";
 import {settings} from "./classes/Settings.js";
 import ini from "ini";
 import fs from "node:fs";
@@ -130,15 +129,6 @@ ipcMain.handle('preferenceFileDialog', async function (event, prefId:string): Pr
 		canceled: result.canceled,
 		filePaths: result.filePaths
 	}
-});
-
-// noinspection JSUnusedLocalSymbols
-ipcMain.handle('getWsClientDatas', async function (event, args) {
-	return Object.fromEntries(await getWsClientDatas());
-});
-
-ipcMain.handle('moveWsClientUrl', async function (event, srcData:IWsMoveSourceData, targetId:string) {
-	return await moveWsClientUrl(srcData, targetId);
 });
 
 ipcMain.handle('parseIni', async function (event, rawContent:string) {

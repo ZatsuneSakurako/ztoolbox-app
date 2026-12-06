@@ -1,7 +1,6 @@
 import {contextBridge, ipcRenderer} from "electron";
 import {IZnmApi, PreferenceTypes} from "../browserViews/js/bo/bridgedWindow.js";
 import {IJsonWebsiteData} from "../browserViews/js/bo/websiteData.js";
-import {IChromeExtensionData} from "./bo/chromeNative.js";
 import Dict = NodeJS.Dict;
 
 const isFileProtocol = self.location.protocol === 'file:';
@@ -61,19 +60,6 @@ ipcRenderer.on('websiteDataUpdate', function (e, data: Dict<IJsonWebsiteData>, l
 	}
 })
 
-const wsClientDatasUpdateCb:((data: Dict<IChromeExtensionData>) => void)[] = [];
-// noinspection JSUnusedLocalSymbols
-ipcRenderer.on('wsClientDatasUpdate', function (e, data: Dict<IChromeExtensionData>) {
-	if (!isFileProtocol) {
-		console.warn('Not file protocol, ignoring');
-		return;
-	}
-
-	for (let cb of wsClientDatasUpdateCb) {
-		cb(data);
-	}
-})
-
 if (isFileProtocol) {
 	// https://www.electronjs.org/docs/api/context-bridge#contextbridgeexposeinmainworldapikey-api
 	contextBridge.exposeInMainWorld(
@@ -96,8 +82,6 @@ const znmApi:IZnmApi = {
 	nonce: () => ipcRendererInvoke('nonce-ipc'),
 	openExternal: (url: string) => ipcRendererInvoke('openExternal', url),
 	preferenceFileDialog: (prefId) => ipcRendererInvoke('preferenceFileDialog', prefId),
-	getWsClientDatas: () => ipcRendererInvoke('getWsClientDatas'),
-	moveWsClientUrl: (data, targetId) => ipcRendererInvoke('moveWsClientUrl', data, targetId),
 
 	parseIni: (rawString:string)=> ipcRendererInvoke('parseIni', rawString),
 
@@ -124,9 +108,6 @@ const znmApi:IZnmApi = {
 	},
 	onWebsiteDataUpdate: (cb:(data: Dict<IJsonWebsiteData>, lastUpdate:Date) => void) => {
 		websiteDataUpdateCb.push(cb);
-	},
-	onWsClientDatasUpdate: (cb:(data: Dict<IChromeExtensionData>) => void) => {
-		wsClientDatasUpdateCb.push(cb);
 	},
 	refreshWebsitesData: () => {
 		return ipcRendererInvoke('refreshWebsitesData');

@@ -92,7 +92,6 @@ main {
 }
 
 section a.websiteItem,
-section article.wsClientDatasItem,
 section article.gitStatus {
 	color: inherit;
 	display: grid;
@@ -134,36 +133,6 @@ section article.gitStatus {
 	}
 }
 
-section article.wsClientDatasItem {
-	grid-template-columns: 40px calc(100% - 40px);
-	grid-template-rows: auto auto;
-	grid-template-areas: "itemIcon title" "itemIcon data";
-
-	&[draggable="true"] {
-		cursor: pointer;
-	}
-
-	&.isMature {
-		transition: filter .5s;
-
-		&:not(:hover) {
-			filter: blur(7px);
-		}
-	}
-
-	.title,
-	.wsClientDatas {
-		margin-bottom: 0.5em;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-
-	button {
-		margin-left: 0;
-		margin-right: 0;
-	}
-}
-
 section.websites-data {
 	[data-refresh-websites] {
 		margin-bottom: 7px;
@@ -194,8 +163,7 @@ section.websites-data {
 			}
 		}
 
-		.websiteData,
-		.wsClientDatas {
+		.websiteData {
 			padding-left: 21px;
 			font-size: 0.9em;
 			display: flex;
