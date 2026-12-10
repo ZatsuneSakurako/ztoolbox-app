@@ -3,14 +3,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import debounce from "lodash.debounce";
 
-import {
-	ISettings,
-	PrimitivesValues,
-	RandomJsonData,
-	SettingConfig,
-	SettingsConfig,
-	SettingValues
-} from "./bo/settings.js";
+import {ISettings, PrimitivesValues, RandomJsonData, SettingConfig, SettingsConfig} from "./bo/settings.js";
 import {app} from "electron";
 import {JsonSerialize} from "./JsonSerialize.js";
 import {Dict} from "../browserViews/js/bo/Dict.js";
@@ -88,8 +81,8 @@ export class Settings extends EventEmitter implements ISettings {
 					this.storageDir = storageDir;
 				}
 			}
-		}, 100, {
-			maxWait: 500
+		}, 250, {
+			maxWait: 1000
 		});
 	}
 
@@ -115,7 +108,7 @@ export class Settings extends EventEmitter implements ISettings {
 		try {
 			data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
 		} catch (e) {
-			console.error(e)
+			console.error(e);
 		}
 
 		if (!data || typeof data !== 'object' || Array.isArray(data)) {
@@ -138,14 +131,33 @@ export class Settings extends EventEmitter implements ISettings {
 	 *
 	 * @param storagePath
 	 * @param data
-	 * @return Saved with no error
+	 * @return Saved with no error and content changed
 	 */
 	static #saveFile(storagePath:string, data:RandomJsonData):boolean {
+		let currentContent:Buffer|undefined = undefined,
+			stringifiedNewContent:string|undefined = undefined;
 		try {
-			fs.writeFileSync(storagePath, JSON.stringify(data, null, "\t"), 'utf8');
+			currentContent = fs.readFileSync(storagePath, null);
+		} catch (e) {
+			console.error(e);
+		}
+		try {
+			stringifiedNewContent = JSON.stringify(data, null, "\t");
+		} catch (e) {
+			console.error(e);
+			return false;
+		}
+
+		if (currentContent !== undefined && currentContent.equals(Buffer.from(stringifiedNewContent))) {
+			console.log(`File content unchanged, skipped (${JSON.stringify(storagePath)})`);
+			return false;
+		}
+
+		try {
+			fs.writeFileSync(storagePath, stringifiedNewContent, 'utf8');
 			return true;
 		} catch (e) {
-			console.error(e)
+			console.error(e);
 			return false;
 		}
 	}
@@ -191,17 +203,6 @@ export class Settings extends EventEmitter implements ISettings {
 	has(key: string): boolean {
 		const cache = this.#load();
 		return cache.has(key);
-	}
-
-	getDefaultValues(): SettingsConfig {
-		const output : Dict<SettingValues> = {};
-
-		for (const [name, settingConf] of Object.entries(settingsConfig)) {
-			if (!settingConf) continue;
-			output[name] = settingConf.value;
-		}
-
-		return JSON.parse(JSON.stringify(output));
 	}
 
 	getSettingConfig(key:string):SettingConfig|undefined {
